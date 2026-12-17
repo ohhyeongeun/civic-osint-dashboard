@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>민간 정보 취합 대시보드 | Civic OSINT</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Institutional Masthead -->
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="brand-row">
+        <div class="brand-group">
+          <div class="brand-emblem">
+            <img src="assets/logo-emblem.png" alt="민간 정보 취합 대시보드 엠블럼" width="36" height="36" />
+          </div>
+          <div>
+            <div class="brand-title-row">
+              <h1 class="brand-title">민간 정보 취합 대시보드</h1>
+              <span class="brand-tag">CIVIC OSINT · PROTOTYPE</span>
+            </div>
+            <p class="brand-subtitle">시민 제보 비식별화 및 교차 검증 통합 관제</p>
+          </div>
+        </div>
+
+        <div class="mobile-actions">
+          <button id="btn-export-json-mobile" type="button" class="header-utility-btn" aria-label="현재 대시보드 데이터를 JSON으로 내보내기">
+            JSON
+          </button>
+          <button id="btn-reset-demo" type="button" class="header-utility-btn" aria-label="샘플 데이터 초기화">
+            초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Navigation & Utility Actions -->
+      <div class="header-controls">
+        <div class="tab-nav" role="tablist" aria-label="핵심 화면 탭">
+          <button
+            id="tab-btn-public"
+            type="button"
+            role="tab"
+            data-tab="public"
+            aria-selected="true"
+            aria-controls="tab-public"
+            tabindex="0"
+            class="tab-btn"
+          >
+            <span>공개 취합 대시보드</span>
+            <span id="nav-badge-public" class="nav-badge nav-badge-public">0</span>
+          </button>
+
+          <button
+            id="tab-btn-submit"
+            type="button"
+            role="tab"
+            data-tab="submit"
+            aria-selected="false"
+            aria-controls="tab-submit"
+            tabindex="-1"
+            class="tab-btn"
+          >
+            <span>제보 업로드</span>
+          </button>
+
+          <button
+            id="tab-btn-queue"
+            type="button"
+            role="tab"
+            data-tab="queue"
+            aria-selected="false"
+            aria-controls="tab-queue"
+            tabindex="-1"
+            class="tab-btn"
+          >
+            <span>검증 대기열</span>
+            <span id="nav-badge-queue" class="nav-badge nav-badge-queue">0</span>
+          </button>
+        </div>
+
+        <div class="header-utility-actions desktop-actions">
+          <button id="btn-export-json" type="button" class="header-utility-btn" title="현재 상태를 JSON 파일로 저장" aria-label="현재 대시보드 데이터를 JSON으로 내보내기">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            JSON 내보내기
+          </button>
+          <button id="btn-reset-demo-desktop" type="button" class="header-utility-btn" title="샘플 데이터 초기화" aria-label="샘플 데이터 초기화">
+            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            초기화
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Editorial Cartographic Banner -->
+  <div class="hero-banner">
+    <img src="assets/hero-topo.jpg" alt="" aria-hidden="true" class="hero-bg" />
+    <div class="hero-overlay">
+      <div class="container hero-inner">
+        <div>
+          <div class="hero-kicker">SITUATION BRIEF · NATIONAL CIVIC INTELLIGENCE INDEX</div>
+          <p class="hero-desc">
+            전국 단위 인프라·사이버·안전 분야 시민 제보를 자동 비식별화하고 다중 출처 교차 검증을 거쳐 요약합니다.
+          </p>
+        </div>
+        <div class="hero-pill">기준: 동일 이슈 3건 이상 교차 검증</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+
+    <!-- TAB 1: 공개 취합 대시보드 -->
+    <section id="tab-public" class="tab-panel active stack-lg" role="tabpanel" aria-labelledby="tab-btn-public">
+
+      <!-- KPI Strip -->
+      <div class="kpi-strip">
+        <div class="kpi-cell">
+          <div class="kpi-label">공개 취합 이슈</div>
+          <div class="kpi-value-row">
+            <span id="kpi-total-issues" class="kpi-value">0</span>
+            <span class="kpi-unit">건</span>
+          </div>
+        </div>
+
+        <div class="kpi-cell">
+          <div class="kpi-label">교차 검증 완료</div>
+          <div class="kpi-value-row">
+            <span id="kpi-verified-issues" class="kpi-value is-emerald">0</span>
+            <span id="kpi-verified-rate" class="kpi-rate">(0%)</span>
+          </div>
+        </div>
+
+        <div class="kpi-cell">
+          <div class="kpi-label">누적 취합 제보 수</div>
+          <div class="kpi-value-row">
+            <span id="kpi-total-reports" class="kpi-value">0</span>
+            <span class="kpi-unit">건 반영</span>
+          </div>
+        </div>
+
+        <button type="button" id="kpi-queue-card" class="kpi-cell kpi-queue-btn" aria-label="검증 대기열 탭으로 이동">
+          <div class="kpi-queue-top">
+            <span class="kpi-label">검증 대기열</span>
+            <span class="kpi-queue-link" aria-hidden="true">이동 →</span>
+          </div>
+          <div class="kpi-value-row">
+            <span id="kpi-pending-count" class="kpi-value is-amber">0</span>
+            <span class="kpi-unit">건 검토 필요</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Status & Region Breakdown -->
+      <div class="analytics-grid">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">지역별 취합 이슈 및 제보 분포</h2>
+              <p class="panel-sub">행정구역별 공개 이슈 및 누적 제보 건수 (기타 지역 포함)</p>
+            </div>
+            <span class="mono-chip">LIVE INDEX</span>
+          </div>
+          <div class="chart-legend" aria-hidden="true">
+            <span class="legend-item"><span class="legend-swatch swatch-issues"></span>취합 이슈 (건)</span>
+            <span class="legend-item"><span class="legend-swatch swatch-reports"></span>누적 제보 (건)</span>
+          </div>
+          <div id="region-chart-container" class="chart-wrap">
+            <!-- Populated with accessible inline SVG by JS -->
+          </div>
+        </div>
+
+        <div class="panel-card category-panel">
+          <div>
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">카테고리 · 분야별 비중</h2>
+                <p class="panel-sub">유형별 등록 이슈 분포</p>
+              </div>
+            </div>
+            <div id="category-breakdown" class="category-list">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+          <div class="category-foot">
+            <span>교차 검증 임계치: ≥ 3건</span>
+            <strong>신뢰도 자동 산출</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters Bar -->
+      <div class="filters-bar" role="search" aria-label="이슈 검색 및 필터">
+        <div class="filters-grid">
+          <div class="search-wrap">
+            <svg class="search-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              id="filter-search"
+              type="text"
+              aria-label="이슈 제목, 요약, 키워드 검색"
+              placeholder="이슈 제목, 요약, 키워드 검색 (예: 정전, 스미싱, 지하철)"
+              class="field-input is-search"
+            />
+          </div>
+
+          <select id="filter-region" aria-label="지역 필터" class="field-select">
+            <option value="ALL">전체 지역</option>
+            <option value="서울">서울</option>
+            <option value="대전">대전</option>
+            <option value="부산">부산</option>
+            <option value="경기">경기</option>
+            <option value="인천">인천</option>
+            <option value="대구">대구</option>
+            <option value="광주">광주</option>
+            <option value="기타">기타</option>
+          </select>
+
+          <select id="filter-category" aria-label="카테고리 필터" class="field-select">
+            <option value="ALL">전체 카테고리</option>
+            <option value="인프라·교통">인프라·교통</option>
+            <option value="사이버·통신">사이버·통신</option>
+            <option value="재난·안전">재난·안전</option>
+            <option value="기타">기타</option>
+          </select>
+
+          <div class="status-clear-group">
+            <select id="filter-status" aria-label="검증 상태 필터" class="field-select">
+              <option value="ALL">전체 상태</option>
+              <option value="교차 검증 완료">교차 검증 완료</option>
+              <option value="검증 중">검증 중</option>
+            </select>
+            <button id="btn-clear-filters" type="button" class="btn btn-secondary" aria-label="모든 필터 초기화">
+              초기화
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aggregated Issues List -->
+      <div>
+        <div class="section-bar">
+          <h2 class="section-heading">취합된 지역·분야별 이슈</h2>
+          <span id="filtered-count-label" class="section-count">총 0건 표시 중</span>
+        </div>
+        <div id="issues-grid" class="issues-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 제보 업로드 -->
+    <section id="tab-submit" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-submit" hidden>
+      <div class="submit-grid">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">신규 시민 제보 업로드</h2>
+              <p class="panel-sub">제목과 본문의 개인정보를 자동 마스킹한 뒤 검증 대기열로 전달합니다.</p>
+            </div>
+          </div>
+
+          <!-- Quick Sample Fillers -->
+          <div class="sample-box">
+            <div class="sample-box-title">
+              테스트용 샘플 제보 입력 (PII 자동 마스킹 및 유사 이슈 매칭 확인)
+            </div>
+            <div class="sample-btn-row">
+              <button type="button" data-sample="daejeon" class="sample-fill-btn">
+                대전 유성구 정전 제보
+              </button>
+              <button type="button" data-sample="smishing" class="sample-fill-btn">
+                모바일 청첩장 스미싱 제보
+              </button>
+              <button type="button" data-sample="incheon" class="sample-fill-btn">
+                인천 송도 싱크홀(신규)
+              </button>
+            </div>
+          </div>
+
+          <form id="report-form" class="report-form">
+            <div>
+              <label for="input-title" class="form-label">
+                제보 제목 <span class="req-star" aria-hidden="true">*</span>
+              </label>
+              <input
+                id="input-title"
+                type="text"
+                required
+                placeholder="예: 유성구 궁동 일대 신호등 및 상가 정전 발생"
+                class="field-input"
+              />
+            </div>
+
+            <div class="form-two-col">
+              <div>
+                <label for="input-region" class="form-label">
+                  발생 지역 <span class="req-star" aria-hidden="true">*</span>
+                </label>
+                <select id="input-region" required class="field-select">
+                  <option value="서울">서울</option>
+                  <option value="대전">대전</option>
+                  <option value="부산">부산</option>
+                  <option value="경기">경기</option>
+                  <option value="인천">인천</option>
+                  <option value="대구">대구</option>
+                  <option value="광주">광주</option>
+                  <option value="기타">기타</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="input-category" class="form-label">
+                  분류 카테고리 <span class="req-star" aria-hidden="true">*</span>
+                </label>
+                <select id="input-category" required class="field-select">
+                  <option value="인프라·교통">인프라·교통</option>
+                  <option value="사이버·통신">사이버·통신</option>
+                  <option value="재난·안전">재난·안전</option>
+                  <option value="기타">기타</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="input-content" class="form-label">
+                상세 제보 내용 <span class="req-star" aria-hidden="true">*</span>
+              </label>
+              <textarea
+                id="input-content"
+                rows="5"
+                required
+                placeholder="목격하신 상황, 시간, 위치 등을 입력해 주세요. 전화번호(010-1234-5678, 0505/080 포함), 이메일(user@example.com), 주민등록번호가 포함되면 자동으로 비식별화됩니다."
+                class="field-textarea"
+              ></textarea>
+            </div>
+
+            <div class="form-submit-row">
+              <span class="form-hint">제출 시 제목과 본문의 개인정보(PII)는 원문 저장 없이 즉시 마스킹됩니다.</span>
+              <button type="submit" class="btn btn-primary">
+                <span>비식별화 후 대기열에 제출</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- PII Auto-Masking Preview Column -->
+        <div class="stack-md">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h3 class="panel-title">실시간 PII 자동 마스킹 미리보기</h3>
+              </div>
+              <span id="pii-status-badge" class="badge badge-mono">대기 중</span>
+            </div>
+
+            <p class="panel-sub" style="margin-bottom: 12px;">
+              제목과 본문 모두에서 휴대전화·유선전화(050x·080 포함), 이메일 주소, 주민등록번호(내·외국인) 패턴을 실시간 탐지하여 비식별 치환합니다.
+            </p>
+
+            <div class="pii-console">
+              <div class="pii-console-kicker">SANITIZED OUTPUT PREVIEW</div>
+              <div id="pii-preview-box" class="pii-preview-text">
+                제보 제목이나 내용을 입력하면 이곳에 비식별화된 텍스트 미리보기가 표시됩니다.
+              </div>
+            </div>
+
+            <div id="pii-detected-list" class="pii-chips" aria-live="polite">
+              <!-- Detected PII chips -->
+            </div>
+          </div>
+
+          <div class="pipeline-note">
+            <div class="pipeline-note-title">VERIFICATION PIPELINE</div>
+            <p style="margin: 0; line-height: 1.6;">
+              1) <strong>제목·본문 개인정보 마스킹</strong> → 2) <strong>검증 대기열 등록 및 유사 이슈 매칭</strong> → 3) <strong>검토자 승인 시 공개 대시보드 실시간 반영 및 로컬 자동 저장</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 검증 대기열 -->
+    <section id="tab-queue" class="tab-panel stack-md" role="tabpanel" aria-labelledby="tab-btn-queue" hidden>
+      <div class="queue-header-bar">
+        <div>
+          <h2 class="queue-title-row">
+            <span>검증 대기열</span>
+            <span id="queue-header-count" class="badge badge-pending badge-mono">0건 대기</span>
+          </h2>
+          <p class="panel-sub" style="margin-top: 4px;">
+            자동 추천된 유사 이슈와 대조하여 기존 이슈에 병합하거나 새 이슈로 발행하세요. 변경 사항은 공개 대시보드에 즉시 반영됩니다.
+          </p>
+        </div>
+        <button type="button" id="btn-go-submit-from-queue" class="btn btn-primary">
+          + 새 제보 추가하기
+        </button>
+      </div>
+
+      <div id="queue-list" class="stack-md">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Issue Detail Modal -->
+  <div id="issue-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div id="modal-badges" class="badge-group"></div>
+          <h3 id="modal-title" class="modal-title"></h3>
+        </div>
+        <button id="modal-close-btn" type="button" class="modal-close-btn" aria-label="이슈 상세 모달 닫기">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="ai-summary-box" style="margin-bottom: 0;">
+          <div class="ai-summary-label">AI 교차 분석 요약</div>
+          <p id="modal-summary" class="ai-summary-text"></p>
+        </div>
+
+        <div class="modal-stats">
+          <div class="modal-stat-cell">
+            <div class="modal-stat-label">누적 제보 수</div>
+            <div id="modal-report-count" class="modal-stat-val"></div>
+          </div>
+          <div class="modal-stat-cell">
+            <div class="modal-stat-label">신뢰도 점수</div>
+            <div id="modal-trust-score" class="modal-stat-val"></div>
+          </div>
+          <div class="modal-stat-cell">
+            <div class="modal-stat-label">최근 업데이트</div>
+            <div id="modal-updated-at" class="modal-stat-val"></div>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="modal-reports-heading">취합된 비식별 제보 내역</h4>
+          <div id="modal-reports-list" class="modal-reports-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="src/engine.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
