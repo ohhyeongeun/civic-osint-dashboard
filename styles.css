@@ -412,6 +412,14 @@ button {
   display: none;
 }
 
+/* Inactive/hidden panels must stay hidden even when they also carry stack
+   utility classes (.stack-lg/.stack-md set display: flex later in this
+   file, which would otherwise override the rule above and [hidden]). */
+.tab-panel:not(.active),
+.tab-panel[hidden] {
+  display: none;
+}
+
 .tab-panel.active {
   display: block;
   animation: fadeIn 0.14s ease-out;

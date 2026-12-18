@@ -209,22 +209,31 @@
       }
     }
 
-    // Prioritize higher-precedence rules (RRN > phone > email), then earlier start, then longer match
+    // Merge overlapping candidates into their union span so that accepting a
+    // narrower high-priority match (e.g. an RRN-shaped substring inside an
+    // email address) never leaves the remainder of a wider detected match
+    // unmasked. The merged span takes the highest-precedence label
+    // (RRN > phone > email) and counts every detected match.
     candidates.sort((a, b) => {
-      if (a.priority !== b.priority) return a.priority - b.priority;
       if (a.start !== b.start) return a.start - b.start;
       return b.end - a.end;
     });
 
     const accepted = [];
     for (const cand of candidates) {
-      const overlaps = accepted.some(acc => cand.start < acc.end && cand.end > acc.start);
-      if (!overlaps) {
-        accepted.push(cand);
+      const last = accepted[accepted.length - 1];
+      if (last && cand.start < last.end) {
+        last.end = Math.max(last.end, cand.end);
+        if (cand.priority < last.priority) {
+          last.key = cand.key;
+          last.label = cand.label;
+          last.priority = cand.priority;
+        }
+        last.keys.push(cand.key);
+      } else {
+        accepted.push({ ...cand, keys: [cand.key] });
       }
     }
-
-    accepted.sort((a, b) => a.start - b.start);
 
     const counts = { rrn: 0, phone: 0, email: 0 };
     let maskedText = '';
@@ -235,7 +244,7 @@
       const plainChunk = source.slice(cursor, span.start);
       maskedText += plainChunk + span.label;
       htmlPreview += escapeHtml(plainChunk) + `<span class="pii-tag">${span.label}</span>`;
-      counts[span.key] += 1;
+      for (const key of span.keys) counts[key] += 1;
       cursor = span.end;
     }
 

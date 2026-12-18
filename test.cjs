@@ -47,6 +47,23 @@ test('maskPII detects domestic & foreign RRN ([1-8]), phones (incl. 050x/080), a
   assert.equal(email.maskedText, '회신: [이메일 비식별화]');
 });
 
+test('maskPII masks the full email when an RRN-shaped substring overlaps it', () => {
+  const rrnLike = '900101' + '-' + '1234567';
+  const res = engine.maskPII(`회신: citizen${rrnLike}@example.com 으로 연락 바랍니다`);
+  assert.equal(res.counts.rrn, 1);
+  assert.equal(res.counts.email, 1);
+  assert.equal(res.maskedText, '회신: [주민번호 비식별화] 으로 연락 바랍니다');
+  assert.ok(!res.maskedText.includes('citizen'));
+  assert.ok(!res.maskedText.includes('example.com'));
+  assert.ok(!res.htmlPreview.includes('example.com'));
+});
+
+test('inactive tab panels stay hidden despite stack utility styles', () => {
+  const css = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
+  assert.match(css, /\.tab-panel:not\(\.active\)[^{]*\{[^}]*display:\s*none/);
+  assert.match(css, /\.tab-panel\[hidden\][^{]*\{[^}]*display:\s*none/);
+});
+
 test('maskPII prevents literal mask tokens from triggering pii-tag and escapes XSS payloads', () => {
   const literal = engine.maskPII('사용자가 직접 입력한 [연락처 비식별화] 및 [이메일 비식별화]');
   assert.deepEqual(literal.detected, []);
