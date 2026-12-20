@@ -1,3 +1,5 @@
+[한국어](README.md) | [English](README.en.md) | [简体中文](README.zh.md)
+
 # 민간 정보 취합 대시보드 (Civic OSINT Dashboard)
 
 시민 제보 기반 지역·사이버·안전 이슈를 자동 비식별화(PII Masking)하고 다중 출처 교차 검증을 거쳐 시각화하는 **외부 CDN 무의존(Zero-Dependency / Offline-Resilient) 정적 웹 앱**입니다.
